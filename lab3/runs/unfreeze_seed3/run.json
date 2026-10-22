@@ -1,0 +1,113 @@
+{
+  "regime": "unfreeze",
+  "seed": 3,
+  "transforms": {
+    "train": [
+      "RandomResizedCrop(160, scale=(0.7, 1.0), ratio=(0.75, 1.3333), interpolation=bilinear, antialias=True)",
+      "RandomHorizontalFlip(p=0.5)",
+      "ToTensor()",
+      "Normalize(mean=(0.485, 0.456, 0.406), std=(0.229, 0.224, 0.225))"
+    ],
+    "eval": [
+      "Resize((160, 160), interpolation=bilinear, antialias=True)",
+      "ToTensor()",
+      "Normalize(mean=(0.485, 0.456, 0.406), std=(0.229, 0.224, 0.225))"
+    ]
+  },
+  "model": {
+    "arch": "resnet18",
+    "weights": "ResNet18_Weights.IMAGENET1K_V1",
+    "fc": "Linear(512, 6), стандартна ініціалізація",
+    "trainable": [
+      "layer4",
+      "fc"
+    ],
+    "eval_modules_during_training": [
+      "conv1",
+      "bn1",
+      "layer1",
+      "layer2",
+      "layer3"
+    ],
+    "bn_momentum": 0.1,
+    "bn_eps": 1e-05
+  },
+  "optimizer": {
+    "type": "AdamW",
+    "weight_decay": 0.0001,
+    "groups": [
+      {
+        "name": "fc",
+        "lr": 0.003,
+        "n_params": 3078
+      },
+      {
+        "name": "layer4",
+        "lr": 0.0003,
+        "n_params": 8393728
+      }
+    ],
+    "betas": [
+      0.9,
+      0.999
+    ],
+    "eps": 1e-08,
+    "amsgrad": false,
+    "maximize": false,
+    "foreach": null,
+    "capturable": false,
+    "differentiable": false,
+    "fused": null
+  },
+  "loss": "CrossEntropyLoss(reduction='mean')",
+  "training": {
+    "epochs": 8,
+    "train_batch_size": 32,
+    "shuffle": true,
+    "drop_last": false,
+    "num_workers": 0,
+    "eval_batch_size": 64,
+    "steps_per_epoch": 38,
+    "total_steps": 304,
+    "lr_schedule": null,
+    "grad_clipping": null,
+    "mixed_precision": false,
+    "label_smoothing": 0.0,
+    "class_weights": null,
+    "early_stopping": null,
+    "dtype": "float32"
+  },
+  "device": "mps",
+  "commit": "9d4be553d18d73fe506ce2c887d5e763f1c923eb",
+  "uncommitted_changes": false,
+  "split_sha256": "148dad92de9a18670c177df9f8757aa6519fb0ea6d74a8ba723cfc4453f0a1bc",
+  "versions": {
+    "python": "3.12.15",
+    "torch": "2.14.1",
+    "torchvision": "0.29.1",
+    "numpy": "2.5.4"
+  },
+  "device_name": "Apple MPS (arm64, arm)",
+  "train_loss_per_epoch": [
+    0.5302163058519364,
+    0.20666659464438755,
+    0.11622324263056119,
+    0.09830848192175229,
+    0.07739399387190739,
+    0.06966003095110257,
+    0.07244176001598437,
+    0.13212905461589494
+  ],
+  "val_macro_f1_per_epoch": [
+    0.8081876859478702,
+    0.8990800005129538,
+    0.8843913807948348,
+    0.9066776393820154,
+    0.8968620551107991,
+    0.8847116880623096,
+    0.8896739659582388,
+    0.8905792704469713
+  ],
+  "final_val_macro_f1": 0.8905792704469713,
+  "train_time_sec": 23.58707933407277
+}

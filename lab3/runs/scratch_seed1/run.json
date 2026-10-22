@@ -1,0 +1,99 @@
+{
+  "regime": "scratch",
+  "seed": 1,
+  "transforms": {
+    "train": [
+      "RandomResizedCrop(160, scale=(0.7, 1.0), ratio=(0.75, 1.3333), interpolation=bilinear, antialias=True)",
+      "RandomHorizontalFlip(p=0.5)",
+      "ToTensor()",
+      "Normalize(mean=(0.485, 0.456, 0.406), std=(0.229, 0.224, 0.225))"
+    ],
+    "eval": [
+      "Resize((160, 160), interpolation=bilinear, antialias=True)",
+      "ToTensor()",
+      "Normalize(mean=(0.485, 0.456, 0.406), std=(0.229, 0.224, 0.225))"
+    ]
+  },
+  "model": {
+    "arch": "resnet18",
+    "weights": null,
+    "fc": "Linear(512, 6), стандартна ініціалізація",
+    "trainable": "all",
+    "eval_modules_during_training": [],
+    "bn_momentum": 0.1,
+    "bn_eps": 1e-05
+  },
+  "optimizer": {
+    "type": "AdamW",
+    "weight_decay": 0.0001,
+    "groups": [
+      {
+        "name": "all",
+        "lr": 0.003,
+        "n_params": 11179590
+      }
+    ],
+    "betas": [
+      0.9,
+      0.999
+    ],
+    "eps": 1e-08,
+    "amsgrad": false,
+    "maximize": false,
+    "foreach": null,
+    "capturable": false,
+    "differentiable": false,
+    "fused": null
+  },
+  "loss": "CrossEntropyLoss(reduction='mean')",
+  "training": {
+    "epochs": 8,
+    "train_batch_size": 32,
+    "shuffle": true,
+    "drop_last": false,
+    "num_workers": 0,
+    "eval_batch_size": 64,
+    "steps_per_epoch": 38,
+    "total_steps": 304,
+    "lr_schedule": null,
+    "grad_clipping": null,
+    "mixed_precision": false,
+    "label_smoothing": 0.0,
+    "class_weights": null,
+    "early_stopping": null,
+    "dtype": "float32"
+  },
+  "device": "mps",
+  "commit": "9d4be553d18d73fe506ce2c887d5e763f1c923eb",
+  "uncommitted_changes": false,
+  "split_sha256": "148dad92de9a18670c177df9f8757aa6519fb0ea6d74a8ba723cfc4453f0a1bc",
+  "versions": {
+    "python": "3.12.15",
+    "torch": "2.14.1",
+    "torchvision": "0.29.1",
+    "numpy": "2.5.4"
+  },
+  "device_name": "Apple MPS (arm64, arm)",
+  "train_loss_per_epoch": [
+    1.6150316683451336,
+    1.2519849960009257,
+    1.2223209381103515,
+    1.1151790388425191,
+    1.088111154238383,
+    1.0219935178756714,
+    1.0491415373484294,
+    0.9907975427309672
+  ],
+  "val_macro_f1_per_epoch": [
+    0.4251210077974548,
+    0.2853821293161717,
+    0.47685415857658103,
+    0.5436155807557749,
+    0.5443765654806404,
+    0.4425870497059681,
+    0.5216657179180096,
+    0.3806689080521302
+  ],
+  "final_val_macro_f1": 0.3806689080521302,
+  "train_time_sec": 47.2542964159511
+}
