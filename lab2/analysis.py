@@ -137,9 +137,6 @@ def main() -> None:
     out()
     out(f"precision = {precision:.4f}, recall = {recall:.4f}")
     out()
-    cm_half = confusion(y_te, s_te, 0.5)
-    out(f"Для довідки (поріг не змінюється): на test при 0,5 — {cm_half}")
-    out()
 
     row_ids, amount = data["test_row_ids"], data["test_amount"]
     pred = s_te >= t_star
