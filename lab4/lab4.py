@@ -4,6 +4,7 @@ import argparse
 import json
 import platform
 import subprocess
+import tempfile
 import time
 from collections import Counter
 from pathlib import Path
@@ -137,6 +138,17 @@ def session(path: Path) -> ort.InferenceSession:
     return ort.InferenceSession(str(path), so, providers=["CPUExecutionProvider"])
 
 
+def runtime_ops(path: Path) -> dict:
+    """Вузли графа після оптимізацій ONNX Runtime: показує, чи виконуються згортки цілочисельними ядрами."""
+    with tempfile.TemporaryDirectory() as d:
+        so = ort.SessionOptions()
+        so.intra_op_num_threads = so.inter_op_num_threads = 1
+        so.log_severity_level = 3
+        so.optimized_model_filepath = str(Path(d) / "opt.onnx")
+        ort.InferenceSession(str(path), so, providers=["CPUExecutionProvider"])
+        return dict(Counter(n.op_type for n in onnx.load(so.optimized_model_filepath).graph.node))
+
+
 def onnx_logits(sess: ort.InferenceSession, x: np.ndarray) -> np.ndarray:
     return np.concatenate([sess.run(["logits"], {"input": x[i:i + EVAL_BATCH]})[0]
                            for i in range(0, len(x), EVAL_BATCH)])
@@ -238,9 +250,10 @@ def environment() -> dict:
             return subprocess.run(cmd, capture_output=True, text=True).stdout.strip() or None
         except OSError:
             return None
-    commit = sh("git", "-C", str(LAB_DIR), "rev-parse", "HEAD")
+    flags = sh("sysctl", "hw.optional.arm.FEAT_DotProd", "hw.optional.arm.FEAT_I8MM", "hw.optional.arm.SME_I8I32")
     return {
         "cpu": sh("sysctl", "-n", "machdep.cpu.brand_string") or platform.processor() or platform.machine(),
+        "cpu_int8_features": dict(line.split(": ") for line in flags.splitlines()) if flags else None,
         "os": f"macOS {platform.mac_ver()[0]}" if platform.system() == "Darwin" else platform.platform(),
         "platform": platform.platform(),
         "python": platform.python_version(),
@@ -254,7 +267,6 @@ def environment() -> dict:
         "intra_op_num_threads": 1,
         "inter_op_num_threads": 1,
         "latency_batch_size": 1,
-        "git_commit": commit,
     }
 
 
@@ -349,6 +361,7 @@ def main() -> None:
                       **latency({"fp32": sess32, "int8": sess8}, x1)}
     res["file_size_mb"] = {"fp32": fp32.stat().st_size / 1e6, "int8": int8.stat().st_size / 1e6,
                            "int8_per_tensor": int8_pt.stat().st_size / 1e6}
+    res["runtime_ops"] = {"fp32": runtime_ops(fp32), "int8": runtime_ops(int8)}
     for k in ("fp32", "int8"):
         lat = res["latency"][k]
         print(f"П.5 {k}: {res['file_size_mb'][k]:.2f} МБ, p50 {lat['p50_ms']:.2f} мс, p95 {lat['p95_ms']:.2f} мс, "
